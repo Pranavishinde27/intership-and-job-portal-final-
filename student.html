@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            background: #f4f6f9;
+            color: #333;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0073e6;
+            padding: 1rem 2rem;
+            color: #fff;
+        }
+        
+        nav h1 {
+            font-size: 1.8rem;
+        }
+        
+        nav .logout {
+            background: #ff4b5c;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        nav .logout:hover {
+            background: #ff1f3a;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 90vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #1f2937;
+            color: #fff;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar img {
+            border-radius: 50%;
+            width: 100px;
+            margin: 0 auto 1rem auto;
+            display: block;
+        }
+        
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar a {
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            display: block;
+            color: #fff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        
+        .sidebar a:hover {
+            background: #3b82f6;
+        }
+        
+        .main {
+            flex: 1;
+            padding: 2rem;
+            background: linear-gradient(180deg, #f4f6f9, #e8ebf1);
+            border-radius: 10px;
+            overflow: auto;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: 0.3s;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .card-body h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #0073e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-body p {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-body button {
+            background: #0073e6;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: 0.3s;
+            margin-right: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .card-body button:hover {
+            background: #005bb5;
+        }
+        
+        .badge-new {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff4b5c;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 3px;
+        }
+        
+        .badge-paid {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 3px;
+        }
+        
+        .badge-unpaid {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #6c757d;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 3px;
+        }
+        
+        .comments {
+            margin-top: 0.5rem;
+            border-top: 1px solid #eee;
+            padding-top: 0.5rem;
+        }
+        
+        #profile input[type="text"],
+        #profile input[type="email"],
+        #profile input[type="file"] {
+            width: 100%;
+            padding: 0.6rem;
+            margin-bottom: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        
+        #profile button {
+            background: #3b82f6;
+            border: none;
+            padding: 0.6rem 1rem;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        #profile button:hover {
+            background: #2563eb;
+        }
+        
+        .contact-section {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #e2f3ff;
+            border-radius: 8px;
+        }
+        
+        #filterInputs input {
+            margin-right: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        
+        @media(max-width:768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            .sidebar h2 {
+                display: none;
+            }
+            .sidebar a {
+                margin: 0 0.5rem;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <h1>Student Dashboard</h1>
+        <div class="logout" onclick="logout()">Logout</div>
+    </nav>
+    <div class="container">
+        <div class="sidebar">
+            <img id="profilePhoto" src="https://via.placeholder.com/100" alt="Profile Photo">
+            <h2>My Profile</h2>
+            <a href="#" onclick="showSection('profile')">Profile</a>
+            <a href="#" onclick="showSection('internships')">Internships</a>
+            <a href="#" onclick="showSection('jobs')">Jobs</a>
+            <a href="#" onclick="showSection('favorites')">Favorites</a>
+            <a href="#" onclick="showSection('contact')">Contact/Help</a>
+        </div>
+        <div class="main">
+            <!-- Profile Section -->
+            <div id="profile" class="section active">
+                <h2>My Profile</h2>
+                <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+                    <div style="flex:1;background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                        <strong>Profile Strength</strong>
+                        <div style="background:#e5e7eb;border-radius:5px;height:10px;margin-top:5px;">
+                            <div id="profileProgress" style="height:10px;width:0%;background:#3b82f6;border-radius:5px;"></div>
+                        </div>
+                        <small id="profileProgressText">0/7 fields (0%)</small>
+                    </div>
+                    <div style="flex:1;background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                        <strong>Favorites</strong>
+                        <p id="favoriteCount">0 Saved opportunities</p>
+                    </div>
+                    <div style="flex:1;background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                        <strong>Applications</strong>
+                        <p>0 Status tracked</p>
+                    </div>
+                </div>
+                <div style="background:#fff;padding:1rem;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+                    <h3>Edit Profile</h3>
+                    <form id="profileForm">
+                        <input type="text" id="nameInput" placeholder="Full Name">
+                        <input type="email" id="emailInput" placeholder="Email">
+                        <input type="text" id="locationInput" placeholder="Location">
+                        <input type="text" id="educationInput" placeholder="Education (Degree, University, Year)">
+                        <input type="text" id="skillsInput" placeholder="Skills (comma separated)">
+                        <label>Upload Profile Photo:</label>
+                        <input type="file" id="photoInput" accept="image/*">
+                        <label>Upload Resume:</label>
+                        <input type="file" id="resumeInput" accept=".pdf,.doc,.docx">
+                        <button type="button" onclick="updateProfile()">Save Profile</button>
+                    </form>
+                    <div id="resumePreview" style="margin-top:1rem;"></div>
+                </div>
+            </div>
+
+            <!-- Internships Section -->
+            <div id="internships" class="section">
+                <h2>Available Internships</h2>
+                <div id="filterInputs">
+                    <input type="text" id="skillFilterIntern" placeholder="Filter by Skill">
+                    <button onclick="filterInternships()">Search</button>
+                </div>
+                <div id="internshipCards" class="cards"></div>
+            </div>
+
+            <!-- Jobs Section -->
+            <div id="jobs" class="section">
+                <h2>Available Jobs</h2>
+                <div id="filterInputs">
+                    <input type="text" id="skillFilterJob" placeholder="Filter by Skill">
+                    <button onclick="filterJobs()">Search</button>
+                </div>
+                <div id="jobCards" class="cards"></div>
+            </div>
+
+            <!-- Favorites Section -->
+            <div id="favorites" class="section">
+                <h2>My Favorites</h2>
+                <div id="favoriteCards" class="cards"></div>
+            </div>
+
+            <!-- Contact/Help Section -->
+            <div id="contact" class="section">
+                <h2>Contact/Help</h2>
+                <div class="contact-section">
+                    <p>If you are struggling to find internships or jobs, contact us:</p>
+                    <p><strong>Email:</strong> support@campusconnect.com</p>
+                    <p><strong>Phone:</strong> +91-1234567890</p>
+                    <p>Provide your details and we will guide you!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:5000";
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            alert("Logged out successfully!");
+            window.location.href = "login.html";
+        }
+
+        let internships = [],
+            jobs = [];
+
+        async function loadPosts() {
+            try {
+                console.log('Loading internships from:', API_URL + '/internships');
+                const internRes = await fetch(API_URL + '/internships');
+                if (!internRes.ok) throw new Error('Failed to load internships');
+                internships = await internRes.json();
+                console.log('Internships loaded:', internships);
+
+                const jobRes = await fetch(API_URL + '/jobs');
+                if (!jobRes.ok) throw new Error('Failed to load jobs');
+                jobs = await jobRes.json();
+                console.log('Jobs loaded:', jobs);
+            } catch (err) {
+                console.error('Error loading posts:', err);
+                alert('Failed to load internships and jobs. Please refresh the page.');
+            }
+            renderCards();
+        }
+
+        function renderCards() {
+            const internshipCards = document.getElementById('internshipCards');
+            const jobCards = document.getElementById('jobCards');
+            const favoriteCards = document.getElementById('favoriteCards');
+            internshipCards.innerHTML = '';
+            jobCards.innerHTML = '';
+            favoriteCards.innerHTML = '';
+
+            internships.forEach(post => internshipCards.innerHTML += generateCard(post, 'internship'));
+            jobs.forEach(post => jobCards.innerHTML += generateCard(post, 'job'));
+
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            favorites.forEach(post => favoriteCards.innerHTML += generateCard(post, 'favorite', true));
+            loadFavoriteCount();
+        }
+
+        function generateCard(post, type, isFavorite = false) {
+            const favBtn = isFavorite ? '' : `<button onclick="addFavorite('${type}','${post._id}')">Add to Favorites</button>`;
+            const applyBtn = `<button onclick="applyPost('${type}','${post._id}')">Apply</button>`;
+            const newBadge = ((new Date() - new Date(post.createdAt)) / (1000 * 60 * 60 * 24) <= 7) ? '<div class="badge-new">NEW</div>' : '';
+            const paidBadge = post.paidStatus === 'Paid' ? '<div class="badge-paid">Paid</div>' : '<div class="badge-unpaid">Unpaid</div>';
+
+            return `
+    <div class="card">
+        <img src="${post.logo||'https://via.placeholder.com/150'}" alt="Company Logo">
+        ${newBadge} ${paidBadge}
+        <div class="card-body">
+            <h3>${post.title}</h3>
+            <p><strong>Company:</strong> ${post.companyName}</p>
+            <p><strong>Location:</strong> ${post.location}</p>
+            <p><strong>Deadline:</strong> ${post.deadline}</p>
+            <p><strong>Skills:</strong> ${post.skills}</p>
+            <p><strong>Experience:</strong> ${post.experience}</p>
+            <p><strong>Salary/Stipend:</strong> ${post.salary||post.paidStatus}</p>
+            <p><strong>Type:</strong> ${post.jobType||'N/A'}, <strong>Mode:</strong> ${post.mode||'N/A'}</p>
+            <p>${post.description}</p>
+            ${favBtn} ${applyBtn}
+        </div>
+    </div>`;
+        }
+
+        async function applyPost(type, id) {
+            const email = document.getElementById('emailInput').value;
+            const name = document.getElementById('nameInput').value;
+            const contact = ''; // Optional - students can add contact if needed
+            if (!email || !name) {
+                alert("Please enter your email and name in profile first!");
+                return;
+            }
+            try {
+                const res = await fetch(API_URL + '/apply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email,
+                        name,
+                        contact,
+                        type,
+                        postId: id
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert("Applied successfully!");
+                    console.log('Application saved:', data);
+                } else {
+                    alert("Application failed: " + (data.message || 'Unknown error'));
+                }
+            } catch (err) {
+                console.error('Apply error:', err);
+                alert('Error applying. Please try again.');
+            }
+        }
+
+        function addFavorite(type, id) {
+            let posts = type === 'internship' ? internships : jobs;
+            const post = posts.find(p => p._id === id);
+            if (!post) return;
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            if (!favorites.find(f => f._id === id)) favorites.push(post);
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            renderCards();
+        }
+
+        function loadFavoriteCount() {
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            document.getElementById('favoriteCount').innerText = `${favorites.length} Saved opportunities`;
+        }
+
+        async function updateProfile() {
+            const name = document.getElementById('nameInput').value;
+            const email = document.getElementById('emailInput').value;
+            const location = document.getElementById('locationInput').value;
+            const education = document.getElementById('educationInput').value;
+            const skills = document.getElementById('skillsInput').value;
+
+            let photo = null;
+            const photoInput = document.getElementById('photoInput');
+            if (photoInput.files && photoInput.files[0]) {
+                photo = await toBase64(photoInput.files[0]);
+                document.getElementById('profilePhoto').src = photo;
+            }
+
+            let resume = null;
+            const resumeInput = document.getElementById('resumeInput');
+            if (resumeInput.files && resumeInput.files[0]) {
+                resume = await toBase64(resumeInput.files[0]);
+                document.getElementById('resumePreview').innerHTML = `<a href="${resume}" target="_blank">View Uploaded Resume</a>`;
+            }
+
+            const profileData = {
+                name,
+                email,
+                location,
+                education,
+                skills,
+                photo,
+                resume
+            };
+            updateProfileStrength(profileData);
+
+            try {
+                const res = await fetch(API_URL + '/profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(profileData)
+                });
+                const data = await res.json();
+                if (data.success) alert('Profile saved successfully!');
+            } catch (err) {
+                console.error(err);
+                alert('Error saving profile');
+            }
+        }
+
+        function updateProfileStrength(profile) {
+            let count = 0;
+            if (profile.name) count++;
+            if (profile.email) count++;
+            if (profile.location) count++;
+            if (profile.education) count++;
+            if (profile.skills) count++;
+            if (profile.photo) count++;
+            if (profile.resume) count++;
+            const percent = Math.round((count / 7) * 100);
+            document.getElementById('profileProgress').style.width = percent + '%';
+            document.getElementById('profileProgressText').innerText = `${count}/7 fields (${percent}%)`;
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function filterInternships() {
+            const skill = document.getElementById('skillFilterIntern').value.toLowerCase();
+            renderCards();
+            const filtered = internships.filter(i => i.skills.toLowerCase().includes(skill));
+            const internshipCards = document.getElementById('internshipCards');
+            internshipCards.innerHTML = '';
+            filtered.forEach(post => internshipCards.innerHTML += generateCard(post, 'internship'));
+        }
+
+        function filterJobs() {
+            const skill = document.getElementById('skillFilterJob').value.toLowerCase();
+            renderCards();
+            const filtered = jobs.filter(j => j.skills.toLowerCase().includes(skill));
+            const jobCards = document.getElementById('jobCards');
+            jobCards.innerHTML = '';
+            filtered.forEach(post => jobCards.innerHTML += generateCard(post, 'job'));
+        }
+
+        loadPosts();
+    </script>
+</body>
+
+</html>
